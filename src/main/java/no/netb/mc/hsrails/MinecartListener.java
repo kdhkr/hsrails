@@ -45,11 +45,21 @@ public class MinecartListener implements Listener {
     private final Material boostBlock;
     private final Material hardBrakeBlock;
     private final boolean isCheatMode;
+    private final String boostBlockMode;
 
-    public MinecartListener(Material boostBlock, Material hardBrakeBlock, boolean isCheatMode) {
+    /**
+     * Constructor for MinecartListener.
+     *
+     * @param boostBlock     the boost block material
+     * @param hardBrakeBlock the hard brake block material
+     * @param isCheatMode    whether cheat mode is active
+     * @param boostBlockMode the mode to use: either "INCLUSIVE" or "EXCLUSIVE"
+     */
+    public MinecartListener(Material boostBlock, Material hardBrakeBlock, boolean isCheatMode, String boostBlockMode) {
         this.boostBlock = boostBlock;
         this.hardBrakeBlock = hardBrakeBlock;
         this.isCheatMode = isCheatMode;
+        this.boostBlockMode = boostBlockMode;
     }
 
     @EventHandler(priority = EventPriority.NORMAL)
@@ -72,8 +82,25 @@ public class MinecartListener implements Listener {
 
             if (rail.getType() == Material.POWERED_RAIL) {
                 Block blockBelow = cartsWorld.getBlockAt(cartLocation.add(0, -1, 0));
+                boolean boost;
 
-                if (isCheatMode || blockBelow.getType() == boostBlock) {
+                if (isCheatMode) {
+                    boost = true;
+                } else {
+                    switch (boostBlockMode.toUpperCase()) {
+                        case "EXCLUSIVE":
+                            // Everything except the specified boost block boosts
+                            boost = blockBelow.getType() != boostBlock;
+                            break;
+                        case "INCLUSIVE":
+                        default:
+                            // Only the specified boost block boosts
+                            boost = blockBelow.getType() == boostBlock;
+                            break;
+                    }
+                }
+
+                if (boost) {
                     if (!boostedMinecarts.containsKey(entityId)) { // if cart is not in high speed state then make it high speed
                         boostedMinecarts.put(entityId, new MinecartState());
                         cart.setMaxSpeed(boostedMaxSpeed);

@@ -1,4 +1,5 @@
 speedMultiplier: 4.0
 boostBlock: "minecraft:redstone_block"
+boostBlockMode: "INCLUSIVE"
 hardBrakeMultiplier: 8.0
 hardBrakeBlock: "minecraft:soul_sand"

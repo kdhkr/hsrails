@@ -12,6 +12,7 @@ public class Configuration {
     private double speedMultiplier;
     private double hardBrakeMultiplier;
     private boolean isCheatMode;
+    private String boostBlockMode;
 
 
     public Material getBoostBlock() {
@@ -42,11 +43,16 @@ public class Configuration {
         return isCheatMode;
     }
 
+    public String getBoostBlockMode() {
+        return boostBlockMode;
+    }
+
     public void readConfig(FileConfiguration fileConfig, Logger logger) {
         readBoostBlock(fileConfig, logger);
         readHardBrakeBlock(fileConfig, logger);
         readSpeedMultiplier(fileConfig, logger);
         readHardBrakeMultiplier(fileConfig, logger);
+        readBoostBlockMode(fileConfig, logger);
     }
 
     private void readBoostBlock(FileConfiguration fileConfig, Logger logger) {
@@ -117,5 +123,22 @@ public class Configuration {
         }
 
         this.hardBrakeMultiplier = 1.0 / hardBrakeMultiplier;
+    }
+
+    private void readBoostBlockMode(FileConfiguration fileConfig, Logger logger) {
+        String boostBlockMode = fileConfig.getString("boostBlockMode");
+
+        switch (boostBlockMode) {
+            case "EXCLUSIVE":
+                this.boostBlockMode = "EXCLUSIVE"; // Only exclude a specific block
+                break;
+            case "INCLUSIVE":
+                this.boostBlockMode = "INCLUSIVE"; // Only the specified block is boostable
+                break;
+            default:
+                logger.warning(String.format("Invalid 'boostBlockMode' value: '%s'. Falling back to 'INCLUSIVE'.", boostBlockMode));
+                this.boostBlockMode = "INCLUSIVE"; // Default fallback
+                break;
+        }
     }
 }

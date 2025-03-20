@@ -40,7 +40,8 @@ public class HsRails extends JavaPlugin {
         pm.registerEvents(new MinecartListener(
                 CONFIGURATION.getBoostBlock(),
                 CONFIGURATION.getHardBrakeBlock(),
-                CONFIGURATION.isCheatMode()
+                CONFIGURATION.isCheatMode(),
+                CONFIGURATION.getBoostBlockMode()
         ), this);
         pm.registerEvents(new PlayerDisconnectListener(logger), this);
     }
